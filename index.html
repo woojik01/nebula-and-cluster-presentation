@@ -59,6 +59,7 @@
 </div>
 
 <script>
+
 (function () {
   var TOTAL = 10;
   var index = 1;
@@ -66,7 +67,7 @@
   var counter = document.getElementById('counter');
 
   function show(n) {
-    index = ((n - 1) % TOTAL + TOTAL) % TOTAL + 1; // 1~10 순환
+    index = ((n - 1) % TOTAL + TOTAL) % TOTAL + 1;
     image.src = index + '.jpg';
     counter.textContent = index + ' / ' + TOTAL;
   }
@@ -82,6 +83,7 @@
     }
   }
 
+  // 키보드 조작
   document.addEventListener('keydown', function (e) {
     switch (e.key) {
       case 'f':
@@ -97,9 +99,29 @@
     }
   });
 
+  // 이미지 클릭
+  image.addEventListener('click', function (e) {
+    var rect = image.getBoundingClientRect();
+    var clickX = e.clientX - rect.left;
+
+    if (clickX < rect.width / 2) {
+      prev();
+    } else {
+      next();
+    }
+  });
+
+  // 이미지 커서 표시
+  image.style.cursor = 'pointer';
+
+  // 버튼 클릭
   document.getElementById('prev').addEventListener('click', prev);
   document.getElementById('next').addEventListener('click', next);
+
+  // 최초 표시
+  show(1);
 })();
+
 </script>
 </body>
 </html>
