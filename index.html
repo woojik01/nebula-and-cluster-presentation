@@ -60,6 +60,8 @@
 <body>
 <div id="viewer">
   <img id="image" src="1.jpg" alt="슬라이드" draggable="false">
+  <!-- 누락되어 있던 종료 메시지 요소 추가 -->
+  <div id="end-message">프레젠테이션이 종료되었습니다.</div>
 </div>
 
 <script>
@@ -67,6 +69,7 @@
   var TOTAL = 10;
   var index = 1;
 
+  var viewer = document.getElementById('viewer');
   var image = document.getElementById('image');
   var endMessage = document.getElementById('end-message');
 
@@ -77,7 +80,6 @@
   };
 
   // 이미지 기준 상대 좌표(0~1)로 클릭 영역 판정
-  // 버튼 주변만 반응하며 화면에 별도의 버튼이나 효과를 표시하지 않음
   var videoHitAreas = {
     8: { left: 0.455, right: 0.545, top: 0.405, bottom: 0.595 },
     9: { left: 0.455, right: 0.545, top: 0.405, bottom: 0.595 }
@@ -87,6 +89,7 @@
     index = n;
 
     if (index > TOTAL) {
+      index = TOTAL + 1; // 인덱스가 무한정 커지는 것 방지
       image.style.display = 'none';
       endMessage.style.display = 'block';
       return;
@@ -108,7 +111,9 @@
   }
 
   function next() {
-    show(index + 1);
+    if (index <= TOTAL) {
+      show(index + 1);
+    }
   }
 
   function toggleFullscreen() {
@@ -123,7 +128,7 @@
     var area = videoHitAreas[index];
     var url = videoLinks[index];
 
-    if (!area || !url) {
+    if (!area || !url || index > TOTAL) {
       return false;
     }
 
@@ -157,14 +162,13 @@
     }
   });
 
-  image.addEventListener('click', function (e) {
-    // 영상 버튼 영역을 먼저 확인
+  // 종료 화면에서도 왼쪽을 클릭하면 10번 슬라이드로 돌아갈 수 있도록 viewer에 이벤트 연결
+  viewer.addEventListener('click', function (e) {
     if (openVideoIfHit(e)) {
       return;
     }
 
-    // 나머지 이미지 영역은 좌우 절반으로 이전/다음 이동
-    var rect = image.getBoundingClientRect();
+    var rect = (index <= TOTAL) ? image.getBoundingClientRect() : viewer.getBoundingClientRect();
     var clickX = e.clientX - rect.left;
 
     if (clickX < rect.width / 2) {
@@ -174,7 +178,6 @@
     }
   });
 
-  // 클릭·터치 시 시각적 하이라이트나 커서 변화 없음
   image.style.webkitTapHighlightColor = 'transparent';
 
   show(1);
